@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>建筑户型 CAD 矢量标注与智能填色工作台 v2.6.4 (31800×15500)</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-blue-hover: #0369a1;
+      --accent-green: #059669;
+      --accent-green-hover: #047857;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --font-num: "Arial", "Helvetica Neue", sans-serif;
+      --font-cn: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: var(--font-cn);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+    }
+
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+    /* Top Header Bar */
+    .topbar {
+      height: 60px; flex-shrink: 0;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 12px; z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-left, .topbar-right {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .brand-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .brand-title { font-size: 15px; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+    .brand-badge {
+      background: #dcfce7; color: #047857; border: 1px solid #a7f3d0;
+      padding: 1px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; font-family: var(--font-num); white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 11px; color: var(--text-muted); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid); background: var(--bg-panel);
+      color: var(--text-primary); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+      font-family: var(--font-cn); touch-action: manipulation;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: #94a3b8; }
+    .btn:active { transform: translateY(1px); }
+    .btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+    .btn-primary { background: var(--accent-blue); color: #ffffff; border-color: var(--accent-blue); }
+    .btn-primary:hover { background: var(--accent-blue-hover); }
+    .btn-green { background: var(--accent-green); color: #ffffff; border-color: var(--accent-green); }
+    .btn-green:hover { background: var(--accent-green-hover); }
+    .btn-amber { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .btn-amber:hover { background: #fde68a; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-icon { width: 30px; height: 30px; padding: 0; font-size: 15px; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Main Workspace */
+    .workspace { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+
+    /* Left Collapsible Sidebar */
+    .sidebar {
+      width: 296px; flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-light);
+      display: flex; flex-direction: column; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px; gap: 12px; z-index: 30;
+      transition: margin-left 0.22s ease;
+    }
+    .sidebar.collapsed { margin-left: -296px; }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      letter-spacing: 0.2px; padding-bottom: 2px;
+    }
+    .section-head input[type="checkbox"] {
+      width: 17px; height: 17px; accent-color: #0f172a; cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-subtle); border: 1px solid var(--border-light);
+      border-radius: var(--radius-md); padding: 10px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: var(--text-primary);
+    }
+    .card-tag {
+      font-size: 10px; font-weight: 600; padding: 1px 7px;
+      border-radius: 999px; background: #e2e8f0; color: #475569;
+    }
+    .card-tag.ok { background: #dcfce7; color: #166534; }
+
+    /* Preset Palette Tabs */
+    .preset-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: #f1f5f9; padding: 3px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+    .preset-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 6px 4px; border-radius: 4px; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; font-family: var(--font-cn); touch-action: manipulation;
+    }
+    .preset-btn.active {
+      background: #0f172a; color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Color A/B/C/D + Eraser Cards */
+    .color-list { display: flex; flex-direction: column; gap: 6px; }
+    .color-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; background: #ffffff;
+      border: 1.5px solid var(--border-light); border-radius: var(--radius-md);
+      cursor: pointer; text-align: left; transition: all 0.12s ease;
+      touch-action: manipulation; width: 100%;
+    }
+    .color-card:hover { border-color: var(--border-mid); }
+    .color-card.active {
+      border-color: var(--accent-blue); background: #f0f9ff;
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.15);
+    }
+    .color-swatch {
+      width: 24px; height: 24px; border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.14); flex-shrink: 0;
+    }
+    .color-swatch.eraser {
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      background-color: #ffffff;
+    }
+    .color-info { flex: 1; min-width: 0; }
+    .color-name { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .color-desc { font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+    .current-pill {
+      font-size: 10px; font-weight: 700; color: #fff;
+      background: var(--accent-blue); padding: 2px 6px; border-radius: 999px;
+      display: none; flex-shrink: 0;
+    }
+    .color-card.active .current-pill { display: inline-block; }
+
+    /* Switches & Sliders */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer;
+    }
+    .switch-text { display: flex; flex-direction: column; gap: 1px; }
+    .switch-title { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .switch-title.green { color: #059669; }
+    .switch-title.blue { color: #0284c7; }
+    .switch-desc { font-size: 10.5px; color: var(--text-muted); line-height: 1.25; }
+    .switch-row input[type="checkbox"] {
+      width: 17px; height: 17px; accent-color: #0f172a; cursor: pointer; flex-shrink: 0;
+    }
+
+    .row { display: flex; align-items: center; gap: 6px; }
+    .row > * { flex: 1; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 600; color: var(--text-primary);
+    }
+    .field-val { font-family: var(--font-num); font-weight: 700; color: var(--text-primary); }
+
+    .input, .select {
+      width: 100%; padding: 6px 8px; font-size: 12px;
+      border: 1px solid var(--border-mid); border-radius: var(--radius-sm);
+      background: #fff; color: var(--text-primary); outline: none;
+      font-family: var(--font-num); user-select: text; -webkit-user-select: text;
+    }
+    .input:focus, .select:focus { border-color: var(--accent-blue); }
+
+    input[type="range"] {
+      width: 100%; accent-color: #0f172a; cursor: pointer; height: 6px;
+    }
+
+    /* Dual-mode Stepper + Numeric Input + Slider */
+    .dual-ctrl { display: flex; flex-direction: column; gap: 4px; }
+    .dual-ctrl-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 600; color: var(--text-secondary);
+    }
+    .stepper { display: inline-flex; align-items: center; gap: 3px; }
+    .step-btn {
+      width: 24px; height: 24px; border: 1px solid var(--border-mid);
+      background: #fff; border-radius: 4px; font-size: 14px; font-weight: 700;
+      color: var(--text-primary); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; touch-action: manipulation;
+    }
+    .step-btn:hover { background: var(--bg-hover); }
+    .step-input {
+      width: 56px; height: 24px; text-align: center; font-family: var(--font-num);
+      font-size: 11.5px; font-weight: 700; color: var(--text-primary);
+      border: 1px solid var(--border-mid); border-radius: 4px; background: #fff;
+      outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .step-input:focus { border-color: var(--accent-blue); }
+
+    /* Right Canvas Viewport */
+    .viewport {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+      touch-action: none;
+    }
+    .stage-wrap {
+      position: absolute; top: 0; left: 0;
+      width: 3384px; height: 2080px;
+      transform-origin: 0 0;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+    }
+    .stage-wrap canvas, .stage-wrap svg {
+      position: absolute; top: 0; left: 0; display: block;
+    }
+    #fillCanvas { mix-blend-mode: multiply; }
+
+    /* SVG Pointer Pass-Through Rules */
+    #vectorSvg.paint-mode,
+    #vectorSvg.brush-mode,
+    #vectorSvg.barrier-mode,
+    #vectorSvg.pan-mode {
+      pointer-events: none !important;
+    }
+    #vectorSvg.edit-mode {
+      pointer-events: none;
+    }
+    #vectorSvg.edit-mode .dim-text,
+    #vectorSvg.edit-mode .room-label {
+      pointer-events: auto;
+    }
+
+    .dim-text {
+      font-family: "Arial", "Helvetica Neue", sans-serif;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer; user-select: none; -webkit-user-select: none;
+      transition: fill 0.12s ease;
+    }
+    .dim-text:hover {
+      fill: var(--accent-blue);
+      paint-order: stroke; stroke: rgba(2, 132, 199, 0.18); stroke-width: 10px; stroke-linejoin: round;
+    }
+    .dim-text.dim-overridden { fill: #0369a1; }
+    .dim-text.dim-editing {
+      fill: var(--accent-blue);
+      paint-order: stroke; stroke: rgba(2, 132, 199, 0.28); stroke-width: 12px; stroke-linejoin: round;
+    }
+    .room-label {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+      paint-order: stroke; stroke: rgba(255, 255, 255, 0.92); stroke-width: 6px; stroke-linejoin: round;
+    }
+    .room-label.selected {
+      fill: #0284c7; stroke: rgba(224, 242, 254, 0.95); stroke-width: 10px;
+    }
+
+    /* Bottom Floating Light Toolbar */
+    .bottom-bar {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px;
+      padding: 6px 12px; background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-mid); border-radius: 999px;
+      box-shadow: var(--shadow-md); z-index: 35; max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .tool-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: var(--font-cn);
+      transition: all 0.12s; touch-action: manipulation;
+    }
+    .tool-btn:hover { background: #f1f5f9; color: var(--text-primary); }
+    .tool-btn.active { background: #0f172a; color: #ffffff; }
+    .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .divider { width: 1px; height: 18px; background: var(--border-light); margin: 0 4px; flex-shrink: 0; }
+    .zoom-val {
+      min-width: 44px; text-align: center; font-size: 12px; font-weight: 700;
+      font-family: var(--font-num); color: var(--text-primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9); color: #ffffff;
+      padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      z-index: 50; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+      white-space: nowrap; box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; }
+
+    /* Dimension Direct-Edit Popover */
+    .hidden { display: none !important; }
+    .dim-popover {
+      position: fixed; z-index: 95; width: 292px; max-width: calc(100vw - 24px);
+      background: #ffffff; border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .dim-popover-header { display: flex; align-items: center; justify-content: space-between; }
+    .dim-popover-title { font-size: 12.5px; font-weight: 700; color: var(--accent-blue); }
+    .dim-popover-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-num); }
+    .dim-popover-input {
+      width: 100%; padding: 8px 10px; font-family: var(--font-num);
+      font-size: 16px; font-weight: 700; border: 1.5px solid var(--border-mid);
+      border-radius: var(--radius-sm); color: var(--text-primary); background: #f8fafc;
+      outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .dim-popover-input:focus { border-color: var(--accent-blue); background: #ffffff; }
+    .dim-popover-actions { display: flex; flex-direction: column; gap: 6px; }
+    .dim-popover-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.38);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal {
+      width: 680px; max-width: 100%; max-height: 86vh;
+      background: #ffffff; border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 700;
+    }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    .modal-foot {
+      padding: 10px 16px; border-top: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    textarea.code-area {
+      width: 100%; height: 320px; padding: 10px; border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px;
+      color: var(--text-primary); background: #f8fafc; resize: vertical; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+
+    @media (max-width: 960px) {
+      .brand-sub { display: none; }
+      .sidebar {
+        position: absolute; top: 0; bottom: 0; left: 0;
+        box-shadow: var(--shadow-lg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn" id="btnToggleSidebar">◧ 收起面板</button>
+        <div class="brand-block">
+          <div class="brand-row">
+            <span class="brand-title">建筑户型 CAD 矢量标注与智能填色工作台</span>
+            <span class="brand-badge" id="projectBadge">v2.6.4 · 31800×15500</span>
+          </div>
+          <div class="brand-sub">31800×15500 对称四代宅户型 · 自动吞并家具空洞 · 统一等比缩放</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn" id="btnImportImg">导入底图</button>
+        <input type="file" id="imgFileInput" accept="image/*" class="hidden" />
+        <button class="btn" id="btnOpenJson">JSON 导入/导出</button>
+        <button class="btn" id="btnExportSvg">导出纯 SVG</button>
+        <button class="btn btn-dark" id="btnExportPng">导出高清合图 (.png)</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Collapsible Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="section-head">
+          <span>智能填色引擎 (SMART FILL &amp; BRUSH)</span>
+          <input type="checkbox" id="chkEnableFillEngine" checked title="启用/隐藏填色层" />
+        </div>
+
+        <!-- 3 Preset Palettes -->
+        <div class="preset-tabs" id="presetTabs">
+          <button class="preset-btn active" data-preset="wood">原木极简</button>
+          <button class="preset-btn" data-preset="grey">现代灰调</button>
+          <button class="preset-btn" data-preset="sand">暖沙度假</button>
+        </div>
+
+        <!-- One-click Base Fill -->
+        <button class="btn btn-green" style="width:100%; padding:10px; font-size:12.5px;" id="btnBaseFill">
+          ✨ 一键全楼铺底 (颜色 A · 零留白)
+        </button>
+
+        <!-- Dynamic A/B/C/D + Eraser Color Cards -->
+        <div class="color-list" id="paletteList"></div>
+
+        <!-- Smart Fill Controls -->
+        <div class="card">
+          <label class="switch-row">
+            <span class="switch-text">
+              <span class="switch-title green">自动吞并家具空洞 (孤岛填补)</span>
+              <span class="switch-desc">油漆桶自动填满房间内的床、沙发、餐桌、洁具</span>
+            </span>
+            <input type="checkbox" id="chkFillIslands" checked />
+          </label>
+
+          <div class="field">
+            <div class="field-label">
+              <span>墙体识别阈值</span>
+              <span class="field-val" id="valThreshold">200</span>
+            </div>
+            <input type="range" id="rangeThreshold" min="80" max="245" value="200" />
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>断口自动闭合</span>
+              <span class="field-val" id="valGapClose">2 px</span>
+            </div>
+            <input type="range" id="rangeGapClose" min="0" max="8" value="2" />
+          </div>
+
+          <label class="switch-row">
+            <span class="switch-text">
+              <span class="switch-title blue">预览墙体边界 (青色遮罩)</span>
+              <span class="switch-desc">实时检查门窗与封口线是否完全闭合</span>
+            </span>
+            <input type="checkbox" id="chkPreviewMask" />
+          </label>
+
+          <div class="field">
+            <div class="field-label">
+              <span>填色透明度 (正片叠底)</span>
+              <span class="field-val" id="valFillOpacity">100%</span>
+            </div>
+            <input type="range" id="rangeFillOpacity" min="20" max="100" value="100" />
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <div class="field-label"><span>补色笔形态</span></div>
+              <select class="select" id="selectBrushShape">
+                <option value="free">自由涂抹</option>
+                <option value="rect">矩形</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                <span>快速补色笔参数</span>
+                <span class="field-val" id="valBrushSize">32 px</span>
+              </div>
+              <input type="range" id="rangeBrushSize" min="6" max="120" value="32" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-sm" id="btnUndoBarrier">撤销封口线</button>
+            <button class="btn btn-sm" id="btnClearBarrier">清空封口线</button>
+            <button class="btn btn-sm btn-danger" id="btnClearFill">清空填色</button>
+          </div>
+        </div>
+
+        <!-- Image Transform & CAD Calibration -->
+        <div class="card">
+          <div class="card-header">
+            <span>底图微调与 CAD 定标</span>
+            <span class="card-tag" id="imgStatusTag">未导入</span>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" id="btnImportImg2">导入底图</button>
+            <button class="btn btn-sm" id="btnClearImg">清除底图</button>
+          </div>
+          <div class="row">
+            <div class="field">
+              <div class="field-label"><span>目标宽度 (mm)</span></div>
+              <input class="input" type="number" id="inputTargetW" value="31800" />
+            </div>
+            <div class="field">
+              <div class="field-label"><span>目标高度 (mm)</span></div>
+              <input class="input" type="number" id="inputTargetH" value="15500" />
+            </div>
+          </div>
+          <button class="btn btn-amber" id="btnCalibrate">两点 CAD 定标 (点选对角)</button>
+          <label class="switch-row">
+            <span class="switch-title" style="font-weight:600;">锁定横向/纵向比例</span>
+            <input type="checkbox" id="chkLockRatio" checked />
+          </label>
+
+          <div class="dual-ctrl">
+            <div class="dual-ctrl-top">
+              <span>水平偏移 X</span>
+              <div class="stepper">
+                <button class="step-btn" data-nudge="x" data-delta="-5">−</button>
+                <input class="step-input" type="number" id="inputOffsetX" value="0" />
+                <button class="step-btn" data-nudge="x" data-delta="5">+</button>
+              </div>
+            </div>
+            <input type="range" id="rangeOffsetX" min="-800" max="800" step="1" value="0" />
+          </div>
+
+          <div class="dual-ctrl">
+            <div class="dual-ctrl-top">
+              <span>垂直偏移 Y</span>
+              <div class="stepper">
+                <button class="step-btn" data-nudge="y" data-delta="-5">−</button>
+                <input class="step-input" type="number" id="inputOffsetY" value="0" />
+                <button class="step-btn" data-nudge="y" data-delta="5">+</button>
+              </div>
+            </div>
+            <input type="range" id="rangeOffsetY" min="-800" max="800" step="1" value="0" />
+          </div>
+
+          <div class="dual-ctrl">
+            <div class="dual-ctrl-top">
+              <span>宽度缩放 W (%)</span>
+              <div class="stepper">
+                <button class="step-btn" data-nudge="sx" data-delta="-0.5">−</button>
+                <input class="step-input" type="number" id="inputScaleX" value="100" step="0.5" />
+                <button class="step-btn" data-nudge="sx" data-delta="0.5">+</button>
+              </div>
+            </div>
+            <input type="range" id="rangeScaleX" min="50" max="200" step="0.5" value="100" />
+          </div>
+
+          <div class="dual-ctrl">
+            <div class="dual-ctrl-top">
+              <span>高度缩放 H (%)</span>
+              <div class="stepper">
+                <button class="step-btn" data-nudge="sy" data-delta="-0.5">−</button>
+                <input class="step-input" type="number" id="inputScaleY" value="100" step="0.5" />
+                <button class="step-btn" data-nudge="sy" data-delta="0.5">+</button>
+              </div>
+            </div>
+            <input type="range" id="rangeScaleY" min="50" max="200" step="0.5" value="100" />
+          </div>
+
+          <div class="dual-ctrl">
+            <div class="dual-ctrl-top">
+              <span>底图透明度 (%)</span>
+              <div class="stepper">
+                <button class="step-btn" data-nudge="op" data-delta="-5">−</button>
+                <input class="step-input" type="number" id="inputImgOpacity" value="100" min="10" max="100" />
+                <button class="step-btn" data-nudge="op" data-delta="5">+</button>
+              </div>
+            </div>
+            <input type="range" id="rangeImgOpacity" min="10" max="100" value="100" />
+          </div>
+        </div>
+
+        <!-- Layers & Dimension Settings -->
+        <div class="card">
+          <div class="card-header">
+            <span>图层与尺寸标注</span>
+            <span class="card-tag">Arial</span>
+          </div>
+          <label class="switch-row">
+            <span class="switch-title" style="font-weight:600;">显示外围尺寸链</span>
+            <input type="checkbox" id="chkShowDims" checked />
+          </label>
+          <label class="switch-row">
+            <span class="switch-title" style="font-weight:600;">显示房间文字标注</span>
+            <input type="checkbox" id="chkShowLabels" checked />
+          </label>
+          <label class="switch-row">
+            <span class="switch-title" style="font-weight:600;">显示毫米参考轴网</span>
+            <input type="checkbox" id="chkShowGrid" checked />
+          </label>
+          <div class="field">
+            <div class="field-label">
+              <span>尺寸线外推距离</span>
+              <span class="field-val" id="valDimOffset">150</span>
+            </div>
+            <input type="range" id="rangeDimOffset" min="80" max="280" value="150" />
+          </div>
+          <button class="btn btn-danger" id="btnResetFactory">恢复 31800×15500 出厂母版</button>
+        </div>
+
+        <!-- Room Label Editor -->
+        <div class="card">
+          <div class="card-header">
+            <span>房间标注属性</span>
+            <button class="btn btn-sm" id="btnAddLabel">+ 新增</button>
+          </div>
+          <div id="labelEditorBox" style="font-size:11px; color:var(--text-muted);">
+            点选画布上的房间名称可拖动位置并编辑文字。
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Workspace -->
+      <main class="viewport" id="viewport">
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="baseCanvas" width="3384" height="2080"></canvas>
+          <canvas id="fillCanvas" width="3384" height="2080"></canvas>
+          <canvas id="barrierCanvas" width="3384" height="2080"></canvas>
+          <svg id="vectorSvg" width="3384" height="2080" viewBox="0 0 3384 2080" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div class="toast" id="toast">已载入 31800×15500 等比画布</div>
+
+        <!-- Bottom Floating Toolbar -->
+        <div class="bottom-bar" id="bottomBar">
+          <button class="tool-btn active" data-mode="edit">编辑</button>
+          <button class="tool-btn" data-mode="paint">油漆桶</button>
+          <button class="tool-btn" data-mode="brush">补色笔</button>
+          <button class="tool-btn" data-mode="barrier">封口笔</button>
+          <button class="tool-btn" data-mode="pan">漫游</button>
+          <span class="divider"></span>
+          <button class="tool-btn" id="btnUndo" disabled>撤销</button>
+          <button class="tool-btn" id="btnRedo" disabled>重做</button>
+          <span class="divider"></span>
+          <button class="tool-btn" id="btnZoomOut">−</button>
+          <span class="zoom-val" id="zoomVal">56%</span>
+          <button class="tool-btn" id="btnZoomIn">+</button>
+          <button class="tool-btn" id="btnFitView">适应</button>
+          <button class="tool-btn" id="btnZoom100">100%</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Dimension Direct-Edit Popover -->
+  <div id="dimPopover" class="dim-popover hidden">
+    <div class="dim-popover-header">
+      <span class="dim-popover-title" id="dimPopoverTitle">编辑尺寸</span>
+      <button class="btn btn-icon" style="width:24px;height:24px;" id="btnCloseDimPopover">×</button>
+    </div>
+    <div class="dim-popover-meta" id="dimPopoverMeta">原始几何值：2300 mm</div>
+    <input type="text" class="dim-popover-input" id="dimPopoverInput" placeholder="输入数值或文字" />
+    <div class="dim-popover-actions">
+      <button class="btn" id="btnDimTextOnly">仅改显示文字 (不改线)</button>
+      <button class="btn btn-primary" id="btnDimRecalc">改数值并重算联动</button>
+      <button class="btn btn-danger hidden" id="btnDimRestore">恢复原值</button>
+    </div>
+    <div class="dim-popover-hint">按 Enter 默认执行「仅改显示文字」，按 Esc 取消。</div>
+  </div>
+
+  <!-- JSON Modal -->
+  <div id="jsonModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>JSON 配置导入 / 导出</span>
+        <button class="btn btn-icon" id="btnCloseJson">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="jsonTextarea" class="code-area" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-foot">
+        <div class="row" style="flex:0 0 auto;">
+          <button class="btn" id="btnCopyJson">复制 JSON</button>
+          <button class="btn" id="btnDownloadJson">下载 .json</button>
+          <button class="btn" id="btnUploadJson">上传 .json</button>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+        <button class="btn btn-primary" id="btnApplyJson">应用到当前工作台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPad-Compatible PNG Export Preview Modal -->
+  <div id="pngModal" class="modal-backdrop hidden">
+    <div class="modal" style="width:820px;">
+      <div class="modal-head">
+        <span>高清合图预览（PNG）</span>
+        <button class="btn btn-icon" id="btnClosePng">×</button>
+      </div>
+      <div class="modal-body" style="align-items:center; background:#f8fafc;">
+        <div style="font-size:12px; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:6px 12px; border-radius:999px; font-weight:600;">
+          iPad 用户请直接长按上方图片 → 存储到“照片”
+        </div>
+        <img id="pngPreviewImg" alt="高清合图预览" style="max-width:100%; max-height:60vh; border:1px solid #cbd5e1; border-radius:8px; background:#fff; box-shadow:0 4px 16px rgba(15,23,42,0.08);" />
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11px; color:#64748b;" id="pngMetaInfo">3384 × 2080 px · 31800 × 15500 mm (2.0516)</span>
+        <div class="row" style="flex:0 0 auto;">
+          <button class="btn" id="btnClosePng2">关闭</button>
+          <button class="btn btn-dark" id="btnDownloadPngDirect">尝试直接下载 PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Uniform scaling constants
+      const SCALE_PX_PER_MM = 0.08;
+      const PAD = 420;
+      const FLOOR_W = 31800;
+      const FLOOR_H = 15500;
+      const INNER_W = Math.round(FLOOR_W * SCALE_PX_PER_MM); // 2544 px
+      const INNER_H = Math.round(FLOOR_H * SCALE_PX_PER_MM); // 1240 px
+      const STAGE_W = INNER_W + PAD * 2; // 3384 px
+      const STAGE_H = INNER_H + PAD * 2; // 2080 px
+
+      const STORAGE_KEY = "cad_studio_v264_clean_final";
+
+      const PALETTE_PRESETS = {
+        wood: {
+          name: "原木极简",
+          colors: [
+            { key: "A", name: "颜色 A · 室内干区 & 飘窗", desc: "客餐厅/卧室/书房/贮藏/玄关/衣帽间/飘窗", color: "#F4EFE6" },
+            { key: "B", name: "颜色 B · 厨卫湿区", desc: "厨房/卫生间 · 高明度淡灰绿", color: "#E4ECE8" },
+            { key: "C", name: "颜色 C · 阳台 / 空中花园 / 设备平台", desc: "空中花园/花池/设备平台", color: "#EBD8C3" },
+            { key: "D", name: "颜色 D · 公区交通核", desc: "电梯/入户花园/楼梯/管井 · 中深石板蓝灰", color: "#B4C5D9" }
+          ]
+        },
+        grey: {
+          name: "现代灰调",
+          colors: [
+            { key: "A", name: "颜色 A · 室内干区 & 飘窗", desc: "客餐厅/卧室/书房/贮藏/玄关/衣帽间/飘窗", color: "#EFEFEF" },
+            { key: "B", name: "颜色 B · 厨卫湿区", desc: "厨房/卫生间 · 冷调浅灰蓝", color: "#E1E7EA" },
+            { key: "C", name: "颜色 C · 阳台 / 空中花园 / 设备平台", desc: "空中花园/花池/设备平台", color: "#E3DCCF" },
+            { key: "D", name: "颜色 D · 公区交通核", desc: "电梯/入户花园/楼梯/管井 · 冷静石板灰", color: "#A9B6C2" }
+          ]
+        },
+        sand: {
+          name: "暖沙度假",
+          colors: [
+            { key: "A", name: "颜色 A · 室内干区 & 飘窗", desc: "客餐厅/卧室/书房/贮藏/玄关/衣帽间/飘窗", color: "#F7F1E5" },
+            { key: "B", name: "颜色 B · 厨卫湿区", desc: "厨房/卫生间 · 浅鼠尾草绿", color: "#E3EAE2" },
+            { key: "C", name: "颜色 C · 阳台 / 空中花园 / 设备平台", desc: "空中花园/花池/设备平台", color: "#E9CFAF" },
+            { key: "D", name: "颜色 D · 公区交通核", desc: "电梯/入户花园/楼梯/管井 · 暖灰蓝", color: "#B8C4CF" }
+          ]
+        }
+      };
+
+      const DEFAULT_CONFIG = {
+        version: "2.6.4",
+        project: { name: "四代宅对称户型_31800x15500", widthMm: 31800, heightMm: 15500 },
+        yCalib: { topOffsetPx: 48, bottomOffsetPx: 48 },
+        dimensions: {
+          top: {
+            tier1: [2300, 3100, 1700, 2300, 1650, 2700, 2150, 2150, 2700, 1650, 2300, 1700, 3100, 2300],
+            tier2: [15900, 15900],
+            tier3: [31800]
+          },
+          bottom: {
+            tier1: [4000, 3000, 5500, 3400, 3400, 5500, 3000, 4000],
+            tier2: [15900, 15900],
+            tier3: [31800]
+          },
+          left: {
+            tier1: [2400, 3800, 5400, 2800, 1100],
+            tier2: [15500]
+          },
+          right: {
+            tier1: [2400, 3800, 5400, 2800, 1100],
+            tier2: [15500]
+          }
+        },
+        dimOverrides: {},
+        palettePreset: "wood",
+        labels: [
+          { id: "l1", text: "花池", x: 9100, y: 800, size: 22 },
+          { id: "l2", text: "设备平台", x: 6250, y: 1450, size: 20 },
+          { id: "l3", text: "空中花园", x: 9100, y: 2050, size: 23 },
+          { id: "l4", text: "入户花园", x: 12400, y: 2050, size: 22 },
+          { id: "l5", text: "管井", x: 14750, y: 3600, size: 17 },
+          { id: "l6", text: "卫", x: 1150, y: 4250, size: 20 },
+          { id: "l7", text: "卧室", x: 3850, y: 4250, size: 24 },
+          { id: "l8", text: "卫", x: 6250, y: 4700, size: 18 },
+          { id: "l9", text: "厨房", x: 8250, y: 4600, size: 23 },
+          { id: "l10", text: "餐厅", x: 10200, y: 4600, size: 23 },
+          { id: "l11", text: "下", x: 15350, y: 5250, size: 18 },
+          { id: "l12", text: "玄关", x: 12400, y: 5850, size: 21 },
+          { id: "l13", text: "衣帽间", x: 3400, y: 6900, size: 21 },
+          { id: "l14", text: "贮藏室", x: 13200, y: 7800, size: 19 },
+          { id: "l16", text: "书房", x: 5500, y: 8950, size: 23 },
+          { id: "l17", text: "客厅", x: 9700, y: 9050, size: 26 },
+          { id: "l18", text: "飘窗", x: 650, y: 9450, size: 17 },
+          { id: "l19", text: "主卧", x: 2800, y: 9500, size: 26 },
+          { id: "l21", text: "卧室", x: 14200, y: 10850, size: 24 },
+          { id: "l22", text: "空中花园", x: 9700, y: 14150, size: 23 },
+          { id: "c1", text: "管井", x: 15900, y: 8150, size: 17 },
+          { id: "r1", text: "花池", x: 22700, y: 800, size: 22 },
+          { id: "r2", text: "设备平台", x: 25550, y: 1450, size: 20 },
+          { id: "r3", text: "空中花园", x: 22700, y: 2050, size: 23 },
+          { id: "r4", text: "入户花园", x: 19400, y: 2050, size: 22 },
+          { id: "r5", text: "管井", x: 17050, y: 3600, size: 17 },
+          { id: "r6", text: "卫", x: 30650, y: 4250, size: 20 },
+          { id: "r7", text: "卧室", x: 27950, y: 4250, size: 24 },
+          { id: "r8", text: "卫", x: 25550, y: 4700, size: 18 },
+          { id: "r9", text: "厨房", x: 23550, y: 4600, size: 23 },
+          { id: "r10", text: "餐厅", x: 21600, y: 4600, size: 23 },
+          { id: "r11", text: "上", x: 16450, y: 5250, size: 18 },
+          { id: "r12", text: "玄关", x: 19400, y: 5850, size: 21 },
+          { id: "r13", text: "衣帽间", x: 28400, y: 6900, size: 21 },
+          { id: "r14", text: "贮藏室", x: 18600, y: 7800, size: 19 },
+          { id: "r16", text: "书房", x: 26300, y: 8950, size: 23 },
+          { id: "r17", text: "客厅", x: 22100, y: 9050, size: 26 },
+          { id: "r18", text: "飘窗", x: 31150, y: 9450, size: 17 },
+          { id: "r19", text: "主卧", x: 29000, y: 9500, size: 26 },
+          { id: "r21", text: "卧室", x: 17600, y: 10850, size: 24 },
+          { id: "r22", text: "空中花园", x: 22100, y: 14150, size: 23 }
+        ]
+      };
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+
+      const state = {
+        config: clone(DEFAULT_CONFIG),
+        mode: "edit",
+        activeTool: "A",
+        enableFillEngine: true,
+        fillIslands: true,
+        threshold: 200,
+        gapClose: 2,
+        previewMask: false,
+        fillOpacity: 1.0,
+        brushShape: "free",
+        brushSize: 32,
+        showDims: true,
+        showLabels: true,
+        showGrid: true,
+        dimOffset: 150,
+        lockRatio: true,
+        imgObj: null,
+        imgTransform: { x: 0, y: 0, sx: 1, sy: 1, opacity: 1 },
+        calibrating: false,
+        calibPoints: [],
+        barriers: [],
+        selectedLabelId: null,
+        editingDim: null,
+        currentZoom: 0.56,
+        tx: 0,
+        ty: 0,
+        history: [],
+        historyIndex: -1
+      };
+
+      function mmToPxX(mm) {
+        return PAD + mm * SCALE_PX_PER_MM;
+      }
+
+      function getYBounds() {
+        const cal = (state.config && state.config.yCalib) ? state.config.yCalib : { topOffsetPx: 48, bottomOffsetPx: 48 };
+        const topOffset = Number(cal.topOffsetPx) || 0;
+        const bottomOffset = Number(cal.bottomOffsetPx) || 0;
+        const yTop = PAD + topOffset;
+        const yBottom = PAD + INNER_H - bottomOffset;
+        const span = Math.max(200, yBottom - yTop);
+        return { yTop, yBottom, span, scaleY: span / FLOOR_H };
+      }
+
+      function mmToPxY(mm) {
+        const b = getYBounds();
+        return b.yTop + mm * b.scaleY;
+      }
+
+      const els = {};
+      let baseCtx = null;
+      let fillCtx = null;
+      let barrierCtx = null;
+
+      function bindEls() {
+        els.viewport = document.getElementById("viewport");
+        els.stageWrap = document.getElementById("stageWrap");
+        els.baseCanvas = document.getElementById("baseCanvas");
+        els.fillCanvas = document.getElementById("fillCanvas");
+        els.barrierCanvas = document.getElementById("barrierCanvas");
+        els.svg = document.getElementById("vectorSvg");
+        els.sidebar = document.getElementById("sidebar");
+        els.btnToggleSidebar = document.getElementById("btnToggleSidebar");
+        els.toast = document.getElementById("toast");
+        els.zoomVal = document.getElementById("zoomVal");
+        els.imgStatusTag = document.getElementById("imgStatusTag");
+        els.paletteList = document.getElementById("paletteList");
+        els.labelEditorBox = document.getElementById("labelEditorBox");
+        els.btnUndo = document.getElementById("btnUndo");
+        els.btnRedo = document.getElementById("btnRedo");
+        els.dimPopover = document.getElementById("dimPopover");
+        els.dimPopoverTitle = document.getElementById("dimPopoverTitle");
+        els.dimPopoverMeta = document.getElementById("dimPopoverMeta");
+        els.dimPopoverInput = document.getElementById("dimPopoverInput");
+        els.btnDimRestore = document.getElementById("btnDimRestore");
+        els.jsonModal = document.getElementById("jsonModal");
+        els.jsonTextarea = document.getElementById("jsonTextarea");
+        els.pngModal = document.getElementById("pngModal");
+        els.pngPreviewImg = document.getElementById("pngPreviewImg");
+        els.pngMetaInfo = document.getElementById("pngMetaInfo");
+
+        if (els.baseCanvas) baseCtx = els.baseCanvas.getContext("2d");
+        if (els.fillCanvas) fillCtx = els.fillCanvas.getContext("2d");
+        if (els.barrierCanvas) barrierCtx = els.barrierCanvas.getContext("2d");
+      }
+
+      function showToast(msg) {
+        if (!els.toast) return;
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => els.toast.classList.remove("show"), 2400);
+      }
+
+      function getCurrentPalette() {
+        const key = (state.config && state.config.palettePreset) || "wood";
+        return (PALETTE_PRESETS[key] || PALETTE_PRESETS.wood).colors;
+      }
+
+      function getActiveColorHex() {
+        const list = getCurrentPalette();
+        const found = list.find((c) => c.key === state.activeTool);
+        return found ? found.color : list[0].color;
+      }
+
+      function clientToCanvas(clientX, clientY) {
+        const rect = els.stageWrap.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left) / state.currentZoom,
+          y: (clientY - rect.top) / state.currentZoom
+        };
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            config: state.config,
+            imgTransform: state.imgTransform,
+            dimOffset: state.dimOffset,
+            showDims: state.showDims,
+            showLabels: state.showLabels,
+            showGrid: state.showGrid,
+            threshold: state.threshold,
+            gapClose: state.gapClose
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data && data.config && data.config.dimensions) {
+            state.config = data.config;
+            if (!state.config.yCalib) {
+              state.config.yCalib = { topOffsetPx: 48, bottomOffsetPx: 48 };
+            }
+          }
+          if (data && data.imgTransform) state.imgTransform = data.imgTransform;
+          if (typeof data.dimOffset === "number") state.dimOffset = data.dimOffset;
+          if (typeof data.showDims === "boolean") state.showDims = data.showDims;
+          if (typeof data.showLabels === "boolean") state.showLabels = data.showLabels;
+          if (typeof data.showGrid === "boolean") state.showGrid = data.showGrid;
+          if (typeof data.threshold === "number") state.threshold = data.threshold;
+          if (typeof data.gapClose === "number") state.gapClose = data.gapClose;
+        } catch (e) {
+          console.error("loadLocal error:", e);
+        }
+      }
+
+      function updateUndoButtons() {
+        if (els.btnUndo) els.btnUndo.disabled = state.historyIndex <= 0;
+        if (els.btnRedo) els.btnRedo.disabled = state.historyIndex >= state.history.length - 1;
+      }
+
+      function pushHistory() {
+        try {
+          const snap = {
+            config: clone(state.config),
+            barriers: clone(state.barriers),
+            fillData: els.fillCanvas.toDataURL("image/png")
+          };
+          state.history = state.history.slice(0, state.historyIndex + 1);
+          state.history.push(snap);
+          if (state.history.length > 30) state.history.shift();
+          else state.historyIndex++;
+          updateUndoButtons();
+          saveLocal();
+        } catch (e) {
+          console.error("pushHistory error:", e);
+        }
+      }
+
+      function applyHistory(idx) {
+        const snap = state.history[idx];
+        if (!snap) return;
+        state.config = clone(snap.config);
+        state.barriers = clone(snap.barriers);
+        const img = new Image();
+        img.onload = () => {
+          fillCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+          fillCtx.drawImage(img, 0, 0);
+        };
+        img.src = snap.fillData;
+        renderPalette();
+        renderBarrierCanvas();
+        renderSvg();
+        updateSidebarUI();
+        updateUndoButtons();
+        saveLocal();
+      }
+
+      function resizeStage() {
+        els.stageWrap.style.width = STAGE_W + "px";
+        els.stageWrap.style.height = STAGE_H + "px";
+        [els.baseCanvas, els.fillCanvas, els.barrierCanvas].forEach((c) => {
+          c.width = STAGE_W;
+          c.height = STAGE_H;
+        });
+        els.svg.setAttribute("viewBox", `0 0 ${STAGE_W} ${STAGE_H}`);
+        els.svg.setAttribute("width", String(STAGE_W));
+        els.svg.setAttribute("height", String(STAGE_H));
+      }
+
+      function applyTransform() {
+        els.stageWrap.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.currentZoom})`;
+        if (els.zoomVal) els.zoomVal.textContent = Math.round(state.currentZoom * 100) + "%";
+      }
+
+      function fitView() {
+        const vw = els.viewport.clientWidth || Math.max(320, window.innerWidth - 296);
+        const vh = els.viewport.clientHeight || Math.max(240, window.innerHeight - 60);
+        const scale = Math.min((vw - 36) / STAGE_W, (vh - 86) / STAGE_H);
+        state.currentZoom = Math.max(0.15, Math.min(2.5, scale));
+        state.tx = (vw - STAGE_W * state.currentZoom) / 2;
+        state.ty = (vh - STAGE_H * state.currentZoom) / 2 - 14;
+        applyTransform();
+      }
+
+      function renderBaseCanvas() {
+        if (!baseCtx) return;
+        baseCtx.fillStyle = "#ffffff";
+        baseCtx.fillRect(0, 0, STAGE_W, STAGE_H);
+        if (!state.imgObj) return;
+        baseCtx.save();
+        baseCtx.globalAlpha = state.imgTransform.opacity;
+        baseCtx.drawImage(
+          state.imgObj,
+          PAD + state.imgTransform.x,
+          PAD + state.imgTransform.y,
+          INNER_W * state.imgTransform.sx,
+          INNER_H * state.imgTransform.sy
+        );
+        baseCtx.restore();
+      }
+
+      function renderBarrierCanvas() {
+        if (!barrierCtx) return;
+        barrierCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+        if (state.previewMask) {
+          const { mask } = buildWallMask();
+          const img = barrierCtx.createImageData(STAGE_W, STAGE_H);
+          const d = img.data;
+          for (let i = 0; i < STAGE_W * STAGE_H; i++) {
+            if (mask[i]) {
+              d[i * 4] = 6;
+              d[i * 4 + 1] = 182;
+              d[i * 4 + 2] = 212;
+              d[i * 4 + 3] = 135;
+            }
+          }
+          barrierCtx.putImageData(img, 0, 0);
+        }
+        if (state.barriers.length > 0) {
+          barrierCtx.save();
+          barrierCtx.strokeStyle = "#ef4444";
+          barrierCtx.lineWidth = 3;
+          barrierCtx.setLineDash([6, 4]);
+          state.barriers.forEach((b) => {
+            barrierCtx.beginPath();
+            barrierCtx.moveTo(b.x1, b.y1);
+            barrierCtx.lineTo(b.x2, b.y2);
+            barrierCtx.stroke();
+          });
+          barrierCtx.restore();
+        }
+      }
+
+      function renderPalette() {
+        if (!els.paletteList) return;
+        const preset = (state.config && state.config.palettePreset) || "wood";
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.preset === preset);
+        });
+        els.paletteList.innerHTML = "";
+        getCurrentPalette().forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "color-card" + (state.activeTool === c.key ? " active" : "");
+          btn.innerHTML = `
+            <span class="color-swatch" style="background:${c.color}"></span>
+            <span class="color-info">
+              <div class="color-name">${c.name}</div>
+              <div class="color-desc">${c.desc} (${c.color})</div>
+            </span>
+            <span class="current-pill">当前</span>
+          `;
+          btn.addEventListener("click", () => {
+            state.activeTool = c.key;
+            renderPalette();
+          });
+          els.paletteList.appendChild(btn);
+        });
+
+        const eraserBtn = document.createElement("button");
+        eraserBtn.type = "button";
+        eraserBtn.className = "color-card" + (state.activeTool === "ERASER" ? " active" : "");
+        eraserBtn.innerHTML = `
+          <span class="color-swatch eraser"></span>
+          <span class="color-info">
+            <div class="color-name">橡皮擦</div>
+            <div class="color-desc">油漆桶整区清除 / 补色笔局部擦除</div>
+          </span>
+          <span class="current-pill">当前</span>
+        `;
+        eraserBtn.addEventListener("click", () => {
+          state.activeTool = "ERASER";
+          renderPalette();
+        });
+        els.paletteList.appendChild(eraserBtn);
+      }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) Object.keys(attrs).forEach((k) => el.setAttribute(k, String(attrs[k])));
+        return el;
+      }
+
+      function drawTick(parent, x, y) {
+        const r = 9;
+        parent.appendChild(createSvgEl("line", {
+          x1: x - r, y1: y + r, x2: x + r, y2: y - r,
+          stroke: "#1e293b", "stroke-width": 2.2, "stroke-linecap": "square"
+        }));
+      }
+
+      function renderSvg() {
+        if (!els.svg) return;
+        els.svg.innerHTML = "";
+        els.svg.setAttribute("class", `${state.mode}-mode`);
+
+        const yb = getYBounds();
+        const yTop = yb.yTop;
+        const yBottom = yb.yBottom;
+        const scaleY = yb.scaleY;
+
+        // Blue millimeter reference grid (Y calibrated strictly to yCalib)
+        if (state.showGrid) {
+          const gGrid = createSvgEl("g", {
+            stroke: "#bae6fd", "stroke-width": 0.9, opacity: 0.78, "stroke-dasharray": "6 4"
+          });
+          for (let mm = 0; mm <= FLOOR_W; mm += 2000) {
+            const x = mmToPxX(mm);
+            gGrid.appendChild(createSvgEl("line", { x1: x, y1: yTop, x2: x, y2: yBottom }));
+          }
+          for (let mm = 0; mm <= FLOOR_H; mm += 2000) {
+            const y = mmToPxY(mm);
+            gGrid.appendChild(createSvgEl("line", { x1: PAD, y1: y, x2: PAD + INNER_W, y2: y }));
+          }
+          gGrid.appendChild(createSvgEl("rect", {
+            x: PAD, y: yTop, width: INNER_W, height: yBottom - yTop,
+            fill: "none", stroke: "#7dd3fc", "stroke-width": 1.2
+          }));
+          els.svg.appendChild(gGrid);
+        }
+
+        // Outer Dimension Chains (unified Arial 3-tier sizing)
+        if (state.showDims) {
+          const gDim = createSvgEl("g", { id: "dimLayer" });
+          const baseOff = state.dimOffset;
+          const tierStep = 72;
+          const tierStyle = {
+            tier1: { size: 28, weight: 600 },
+            tier2: { size: 32, weight: 600 },
+            tier3: { size: 38, weight: 700 }
+          };
+
+          const drawHorizontalTier = (side, tierKey, arr, tierIdx) => {
+            if (!Array.isArray(arr) || !arr.length) return;
+            const isTop = side === "top";
+            const dimY = isTop ? (PAD - baseOff - tierIdx * tierStep) : (PAD + INNER_H + baseOff + tierIdx * tierStep);
+            const extStart = isTop ? (PAD - 24) : (PAD + INNER_H + 24);
+            const extEnd = isTop ? (dimY - 14) : (dimY + 14);
+            const st = tierStyle[tierKey];
+            let currX = PAD;
+
+            gDim.appendChild(createSvgEl("line", {
+              x1: PAD, y1: dimY, x2: PAD + INNER_W, y2: dimY,
+              stroke: "#334155", "stroke-width": 1.4
+            }));
+            // Left-most start extension line + 45° tick mark (x = 0)
+            gDim.appendChild(createSvgEl("line", {
+              x1: currX, y1: extStart, x2: currX, y2: extEnd,
+              stroke: "#64748b", "stroke-width": 1.1
+            }));
+            drawTick(gDim, currX, dimY);
+
+            arr.forEach((val, idx) => {
+              const segW = val * SCALE_PX_PER_MM;
+              const nextX = currX + segW;
+              gDim.appendChild(createSvgEl("line", {
+                x1: nextX, y1: extStart, x2: nextX, y2: extEnd,
+                stroke: "#64748b", "stroke-width": 1.1
+              }));
+              drawTick(gDim, nextX, dimY);
+
+              const key = `${side}.${tierKey}.${idx}`;
+              const ov = state.config.dimOverrides && state.config.dimOverrides[key];
+              const txt = createSvgEl("text", {
+                x: (currX + nextX) / 2,
+                y: isTop ? (dimY - 12) : (dimY + st.size + 4),
+                "text-anchor": "middle",
+                "font-family": '"Arial", "Helvetica Neue", sans-serif',
+                "font-size": st.size,
+                "font-weight": st.weight,
+                fill: ov !== undefined ? "#0369a1" : "#0f172a",
+                class: "dim-text" + (ov !== undefined ? " dim-overridden" : "") + (state.editingDim && state.editingDim.key === key ? " dim-editing" : "")
+              });
+              txt.textContent = ov !== undefined ? String(ov) : String(val);
+              txt.addEventListener("pointerdown", (e) => {
+                if (state.mode !== "edit") return;
+                e.stopPropagation();
+                openDimPopover(e, side, tierKey, idx, val);
+              });
+              gDim.appendChild(txt);
+              currX = nextX;
+            });
+          };
+
+          const drawVerticalTier = (side, tierKey, arr, tierIdx) => {
+            if (!Array.isArray(arr) || !arr.length) return;
+            const isLeft = side === "left";
+            const dimX = isLeft ? (PAD - baseOff - tierIdx * tierStep) : (PAD + INNER_W + baseOff + tierIdx * tierStep);
+            const extStart = isLeft ? (PAD - 24) : (PAD + INNER_W + 24);
+            const extEnd = isLeft ? (dimX - 14) : (dimX + 14);
+            const st = tierStyle[tierKey];
+            let currY = yTop;
+
+            gDim.appendChild(createSvgEl("line", {
+              x1: dimX, y1: yTop, x2: dimX, y2: yBottom,
+              stroke: "#334155", "stroke-width": 1.4
+            }));
+            // Top-most start extension line + 45° tick mark (y = 0)
+            gDim.appendChild(createSvgEl("line", {
+              x1: extStart, y1: currY, x2: extEnd, y2: currY,
+              stroke: "#64748b", "stroke-width": 1.1
+            }));
+            drawTick(gDim, dimX, currY);
+
+            arr.forEach((val, idx) => {
+              const segH = val * scaleY;
+              const nextY = currY + segH;
+              gDim.appendChild(createSvgEl("line", {
+                x1: extStart, y1: nextY, x2: extEnd, y2: nextY,
+                stroke: "#64748b", "stroke-width": 1.1
+              }));
+              drawTick(gDim, dimX, nextY);
+
+              const key = `${side}.${tierKey}.${idx}`;
+              const ov = state.config.dimOverrides && state.config.dimOverrides[key];
+              const tx = isLeft ? (dimX - 14) : (dimX + st.size + 2);
+              const ty = (currY + nextY) / 2;
+              const txt = createSvgEl("text", {
+                x: tx, y: ty,
+                "text-anchor": "middle",
+                "font-family": '"Arial", "Helvetica Neue", sans-serif',
+                "font-size": st.size,
+                "font-weight": st.weight,
+                fill: ov !== undefined ? "#0369a1" : "#0f172a",
+                transform: `rotate(-90 ${tx} ${ty})`,
+                class: "dim-text" + (ov !== undefined ? " dim-overridden" : "") + (state.editingDim && state.editingDim.key === key ? " dim-editing" : "")
+              });
+              txt.textContent = ov !== undefined ? String(ov) : String(val);
+              txt.addEventListener("pointerdown", (e) => {
+                if (state.mode !== "edit") return;
+                e.stopPropagation();
+                openDimPopover(e, side, tierKey, idx, val);
+              });
+              gDim.appendChild(txt);
+              currY = nextY;
+            });
+          };
+
+          const d = state.config.dimensions;
+          drawHorizontalTier("top", "tier1", d.top.tier1, 0);
+          drawHorizontalTier("top", "tier2", d.top.tier2, 1);
+          drawHorizontalTier("top", "tier3", d.top.tier3, 2);
+
+          drawHorizontalTier("bottom", "tier1", d.bottom.tier1, 0);
+          drawHorizontalTier("bottom", "tier2", d.bottom.tier2, 1);
+          drawHorizontalTier("bottom", "tier3", d.bottom.tier3, 2);
+
+          drawVerticalTier("left", "tier1", d.left.tier1, 0);
+          drawVerticalTier("left", "tier2", d.left.tier2, 1);
+
+          drawVerticalTier("right", "tier1", d.right.tier1, 0);
+          drawVerticalTier("right", "tier2", d.right.tier2, 1);
+
+          els.svg.appendChild(gDim);
+        }
+
+        // Room Labels
+        if (state.showLabels) {
+          const gLab = createSvgEl("g", { id: "labelLayer" });
+          state.config.labels.forEach((lab) => {
+            const txt = createSvgEl("text", {
+              x: mmToPxX(lab.x), y: mmToPxY(lab.y),
+              "text-anchor": "middle", "dominant-baseline": "central",
+              "font-family": '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif',
+              "font-size": lab.size || 22,
+              "font-weight": 600,
+              fill: "#0f172a",
+              class: "room-label" + (state.selectedLabelId === lab.id ? " selected" : "")
+            });
+            txt.textContent = lab.text;
+            txt.addEventListener("pointerdown", (e) => {
+              if (state.mode !== "edit") return;
+              e.stopPropagation();
+              closeDimPopover();
+              state.selectedLabelId = lab.id;
+              renderSvg();
+              renderLabelEditor();
+              startDragLabel(e, lab);
+            });
+            gLab.appendChild(txt);
+          });
+          els.svg.appendChild(gLab);
+        }
+      }
+
+      function renderLabelEditor() {
+        const lab = state.config.labels.find((l) => l.id === state.selectedLabelId);
+        if (!lab) {
+          els.labelEditorBox.innerHTML = "点选画布上的房间名称可拖动位置并编辑文字。";
+          return;
+        }
+        els.labelEditorBox.innerHTML = `
+          <div class="field" style="margin-bottom:6px;">
+            <div class="field-label"><span>房间名称</span></div>
+            <input class="input" id="editLabText" style="font-family:var(--font-cn);" value="${lab.text}" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <div class="field-label"><span>字号 (px)</span></div>
+              <input class="input" type="number" id="editLabSize" value="${lab.size || 22}" min="10" max="60" />
+            </div>
+            <div class="field">
+              <div class="field-label"><span>操作</span></div>
+              <button class="btn btn-danger" id="btnDelLab">删除</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("editLabText").oninput = (e) => { lab.text = e.target.value; renderSvg(); saveLocal(); };
+        document.getElementById("editLabSize").oninput = (e) => { lab.size = Number(e.target.value) || 22; renderSvg(); saveLocal(); };
+        document.getElementById("btnDelLab").onclick = () => {
+          state.config.labels = state.config.labels.filter((l) => l.id !== lab.id);
+          state.selectedLabelId = null;
+          renderSvg(); renderLabelEditor(); pushHistory();
+        };
+      }
+
+      function startDragLabel(e, lab) {
+        const startX = e.clientX, startY = e.clientY;
+        const origX = lab.x, origY = lab.y;
+        const scaleY = getYBounds().scaleY;
+        const onMove = (ev) => {
+          lab.x = Math.round(origX + (ev.clientX - startX) / (state.currentZoom * SCALE_PX_PER_MM));
+          lab.y = Math.round(origY + (ev.clientY - startY) / (state.currentZoom * scaleY));
+          renderSvg();
+        };
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          pushHistory();
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      }
+
+      function openDimPopover(e, side, tierKey, idx, origVal) {
+        const key = `${side}.${tierKey}.${idx}`;
+        state.editingDim = { side, tierKey, idx, origVal, key };
+        const sideMap = { top: "顶部", bottom: "底部", left: "左侧", right: "右侧" };
+        const tierMap = { tier1: "第 1 道细分尺寸", tier2: "第 2 道分户尺寸", tier3: "第 3 道总尺寸" };
+        const ov = state.config.dimOverrides && state.config.dimOverrides[key];
+        els.dimPopoverTitle.textContent = `${sideMap[side]} · ${tierMap[tierKey]}`;
+        els.dimPopoverMeta.textContent = `原始几何值：${origVal} mm`;
+        els.dimPopoverInput.value = ov !== undefined ? String(ov) : String(origVal);
+        els.btnDimRestore.classList.toggle("hidden", ov === undefined);
+        els.dimPopover.classList.remove("hidden");
+        const left = Math.min(window.innerWidth - 308, Math.max(12, e.clientX + 12));
+        const top = Math.min(window.innerHeight - 256, Math.max(66, e.clientY - 20));
+        els.dimPopover.style.left = left + "px";
+        els.dimPopover.style.top = top + "px";
+        setTimeout(() => { els.dimPopoverInput.focus(); els.dimPopoverInput.select(); }, 20);
+        renderSvg();
+      }
+
+      function closeDimPopover() {
+        state.editingDim = null;
+        if (els.dimPopover) els.dimPopover.classList.add("hidden");
+        renderSvg();
+      }
+
+      function hexToRgb(hex) {
+        const h = hex.replace("#", "");
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+
+      function buildWallMask() {
+        const tmp = document.createElement("canvas");
+        tmp.width = STAGE_W; tmp.height = STAGE_H;
+        const tctx = tmp.getContext("2d");
+        tctx.fillStyle = "#ffffff";
+        tctx.fillRect(0, 0, STAGE_W, STAGE_H);
+        tctx.drawImage(els.baseCanvas, 0, 0);
+        tctx.strokeStyle = "#000000";
+        tctx.lineWidth = Math.max(3, 2 + state.gapClose * 2);
+        state.barriers.forEach((b) => {
+          tctx.beginPath(); tctx.moveTo(b.x1, b.y1); tctx.lineTo(b.x2, b.y2); tctx.stroke();
+        });
+        const data = tctx.getImageData(0, 0, STAGE_W, STAGE_H).data;
+        const raw = new Uint8Array(STAGE_W * STAGE_H);
+        const thr = state.threshold;
+        for (let i = 0; i < STAGE_W * STAGE_H; i++) {
+          const lum = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+          raw[i] = lum < thr ? 1 : 0;
+        }
+        const gap = state.gapClose;
+        if (gap <= 0) return { mask: raw };
+        const mask = new Uint8Array(raw);
+        for (let y = 0; y < STAGE_H; y++) {
+          for (let x = 0; x < STAGE_W; x++) {
+            const p = y * STAGE_W + x;
+            if (!raw[p]) continue;
+            for (let dy = -gap; dy <= gap; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= STAGE_H) continue;
+              for (let dx = -gap; dx <= gap; dx++) {
+                const nx = x + dx;
+                if (nx >= 0 && nx < STAGE_W) mask[ny * STAGE_W + nx] = 1;
+              }
+            }
+          }
+        }
+        return { mask };
+      }
+
+      function smartBaseFill() {
+        if (!state.imgObj) {
+          const [r, g, b] = hexToRgb(getCurrentPalette()[0].color);
+          fillCtx.save();
+          fillCtx.globalAlpha = state.fillOpacity;
+          fillCtx.fillStyle = `rgb(${r},${g},${b})`;
+          fillCtx.fillRect(PAD, PAD, INNER_W, INNER_H);
+          fillCtx.restore();
+          pushHistory();
+          showToast("未导入底图，已按 31800×15500 范围铺底（颜色 A）");
+          return;
+        }
+        const { mask } = buildWallMask();
+        const ext = new Uint8Array(STAGE_W * STAGE_H);
+        const stack = [0];
+        ext[0] = 1;
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % STAGE_W, y = (p - x) / STAGE_W;
+          if (x > 0 && !ext[p - 1] && !mask[p - 1]) { ext[p - 1] = 1; stack.push(p - 1); }
+          if (x < STAGE_W - 1 && !ext[p + 1] && !mask[p + 1]) { ext[p + 1] = 1; stack.push(p + 1); }
+          if (y > 0 && !ext[p - STAGE_W] && !mask[p - STAGE_W]) { ext[p - STAGE_W] = 1; stack.push(p - STAGE_W); }
+          if (y < STAGE_H - 1 && !ext[p + STAGE_W] && !mask[p + STAGE_W]) { ext[p + STAGE_W] = 1; stack.push(p + STAGE_W); }
+        }
+        const [r, g, b] = hexToRgb(getCurrentPalette()[0].color);
+        const imgData = fillCtx.getImageData(0, 0, STAGE_W, STAGE_H);
+        const d = imgData.data;
+        const a = Math.round(state.fillOpacity * 255);
+        for (let i = 0; i < STAGE_W * STAGE_H; i++) {
+          if (!ext[i]) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = a; }
+        }
+        fillCtx.putImageData(imgData, 0, 0);
+        pushHistory();
+        showToast("已完成全楼铺底（颜色 A · 零留白）");
+      }
+
+      function floodFillAt(sx, sy) {
+        sx = Math.max(0, Math.min(STAGE_W - 1, Math.round(sx)));
+        sy = Math.max(0, Math.min(STAGE_H - 1, Math.round(sy)));
+        if (!state.imgObj && state.barriers.length === 0) {
+          showToast("提示：可先导入底图或用「封口笔」画出闭合区域再填色");
+        }
+        const { mask } = buildWallMask();
+        const start = sy * STAGE_W + sx;
+        if (mask[start]) {
+          showToast("点中了墙线或封口线，请点击房间空白区域");
+          return;
+        }
+        const vis = new Uint8Array(STAGE_W * STAGE_H);
+        const stack = [start];
+        vis[start] = 1;
+        let minX = sx, maxX = sx, minY = sy, maxY = sy;
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % STAGE_W, y = (p - x) / STAGE_W;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+          if (x > 0 && !vis[p - 1] && !mask[p - 1]) { vis[p - 1] = 1; stack.push(p - 1); }
+          if (x < STAGE_W - 1 && !vis[p + 1] && !mask[p + 1]) { vis[p + 1] = 1; stack.push(p + 1); }
+          if (y > 0 && !vis[p - STAGE_W] && !mask[p - STAGE_W]) { vis[p - STAGE_W] = 1; stack.push(p - STAGE_W); }
+          if (y < STAGE_H - 1 && !vis[p + STAGE_W] && !mask[p + STAGE_W]) { vis[p + STAGE_W] = 1; stack.push(p + STAGE_W); }
+        }
+        const imgData = fillCtx.getImageData(0, 0, STAGE_W, STAGE_H);
+        const d = imgData.data;
+        if (state.activeTool === "ERASER") {
+          for (let i = 0; i < STAGE_W * STAGE_H; i++) { if (vis[i]) d[i * 4 + 3] = 0; }
+        } else {
+          const [r, g, b] = hexToRgb(getActiveColorHex());
+          const a = Math.round(state.fillOpacity * 255);
+          for (let i = 0; i < STAGE_W * STAGE_H; i++) {
+            if (vis[i]) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = a; }
+          }
+          if (state.fillIslands) {
+            for (let y = minY; y <= maxY; y++) {
+              for (let x = minX; x <= maxX; x++) {
+                const i = y * STAGE_W + x;
+                if (vis[i]) continue;
+                const up = y > minY && vis[(y - 1) * STAGE_W + x];
+                const dn = y < maxY && vis[(y + 1) * STAGE_W + x];
+                const lt = x > minX && vis[y * STAGE_W + x - 1];
+                const rt = x < maxX && vis[y * STAGE_W + x + 1];
+                if ((up && dn) || (lt && rt)) {
+                  d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = a;
+                }
+              }
+            }
+          }
+        }
+        fillCtx.putImageData(imgData, 0, 0);
+        pushHistory();
+      }
+
+      function updateSidebarUI() {
+        const tx = Math.round(state.imgTransform.x);
+        const ty = Math.round(state.imgTransform.y);
+        const sxPct = Math.round(state.imgTransform.sx * 1000) / 10;
+        const syPct = Math.round(state.imgTransform.sy * 1000) / 10;
+        const opPct = Math.round(state.imgTransform.opacity * 100);
+
+        document.getElementById("inputOffsetX").value = tx;
+        document.getElementById("rangeOffsetX").value = Math.max(-800, Math.min(800, tx));
+        document.getElementById("inputOffsetY").value = ty;
+        document.getElementById("rangeOffsetY").value = Math.max(-800, Math.min(800, ty));
+        document.getElementById("inputScaleX").value = sxPct;
+        document.getElementById("rangeScaleX").value = Math.max(50, Math.min(200, sxPct));
+        document.getElementById("inputScaleY").value = syPct;
+        document.getElementById("rangeScaleY").value = Math.max(50, Math.min(200, syPct));
+        document.getElementById("inputImgOpacity").value = opPct;
+        document.getElementById("rangeImgOpacity").value = opPct;
+
+        document.getElementById("valThreshold").textContent = state.threshold;
+        document.getElementById("rangeThreshold").value = state.threshold;
+        document.getElementById("valGapClose").textContent = state.gapClose + " px";
+        document.getElementById("rangeGapClose").value = state.gapClose;
+        document.getElementById("chkShowDims").checked = state.showDims;
+        document.getElementById("chkShowLabels").checked = state.showLabels;
+        document.getElementById("chkShowGrid").checked = state.showGrid;
+        document.getElementById("rangeDimOffset").value = state.dimOffset;
+        document.getElementById("valDimOffset").textContent = state.dimOffset;
+      }
+
+      function getCleanSvgString() {
+        const cloneSvg = els.svg.cloneNode(true);
+        cloneSvg.querySelectorAll(".dim-editing, .dim-overridden").forEach((el) => {
+          el.setAttribute("fill", "#0f172a");
+          el.classList.remove("dim-editing", "dim-overridden");
+        });
+        cloneSvg.querySelectorAll(".selected").forEach((el) => el.classList.remove("selected"));
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(cloneSvg);
+      }
+
+      function bindEvents() {
+        // Dimension popover buttons
+        document.getElementById("btnCloseDimPopover").onclick = closeDimPopover;
+        document.getElementById("btnDimTextOnly").onclick = () => {
+          if (!state.editingDim) return;
+          const val = els.dimPopoverInput.value.trim();
+          if (!val) return;
+          if (!state.config.dimOverrides) state.config.dimOverrides = {};
+          state.config.dimOverrides[state.editingDim.key] = val;
+          closeDimPopover(); pushHistory(); showToast("已更新显示文字（不改线）");
+        };
+        document.getElementById("btnDimRecalc").onclick = () => {
+          if (!state.editingDim) return;
+          const num = parseFloat(els.dimPopoverInput.value.trim());
+          if (isNaN(num) || num <= 0) return showToast("请输入有效正数毫米值");
+          const { side, tierKey, idx, key } = state.editingDim;
+          state.config.dimensions[side][tierKey][idx] = Math.round(num);
+          if (state.config.dimOverrides) delete state.config.dimOverrides[key];
+          closeDimPopover(); pushHistory(); showToast("已更新数值并重算联动");
+        };
+        document.getElementById("btnDimRestore").onclick = () => {
+          if (!state.editingDim) return;
+          if (state.config.dimOverrides) delete state.config.dimOverrides[state.editingDim.key];
+          closeDimPopover(); pushHistory(); showToast("已恢复原始几何值");
+        };
+        els.dimPopoverInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") document.getElementById("btnDimTextOnly").click();
+          if (e.key === "Escape") closeDimPopover();
+        });
+
+        // Viewport interactions
+        els.viewport.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".bottom-bar") || e.target.closest(".dim-popover")) return;
+          const pt = clientToCanvas(e.clientX, e.clientY);
+
+          if (state.calibrating) {
+            state.calibPoints.push(pt);
+            if (state.calibPoints.length === 1) {
+              showToast("已选第 1 点，请点选对角第 2 点");
+            } else {
+              const [p1, p2] = state.calibPoints;
+              const dx = Math.abs(p2.x - p1.x);
+              const dy = Math.abs(p2.y - p1.y);
+              if (dx > 20 && dy > 20) {
+                const sxNew = state.imgTransform.sx * (INNER_W / dx);
+                const syNew = state.lockRatio ? sxNew : state.imgTransform.sy * (INNER_H / dy);
+                state.imgTransform.sx = sxNew;
+                state.imgTransform.sy = syNew;
+                state.imgTransform.x = PAD - Math.min(p1.x, p2.x) * (INNER_W / dx);
+                state.imgTransform.y = PAD - Math.min(p1.y, p2.y) * (INNER_H / dy);
+                renderBaseCanvas();
+                renderBarrierCanvas();
+                updateSidebarUI();
+                pushHistory();
+                showToast("已完成两点 CAD 定标");
+              }
+              state.calibrating = false;
+              state.calibPoints = [];
+            }
+            return;
+          }
+
+          if (state.mode === "paint") {
+            floodFillAt(pt.x, pt.y);
+            return;
+          }
+
+          if (state.mode === "brush") {
+            const isEraser = state.activeTool === "ERASER";
+            fillCtx.save();
+            fillCtx.globalCompositeOperation = isEraser ? "destination-out" : "source-over";
+            fillCtx.fillStyle = getActiveColorHex();
+            fillCtx.globalAlpha = isEraser ? 1 : state.fillOpacity;
+            if (state.brushShape === "free") {
+              const r = state.brushSize / 2;
+              const dot = (x, y) => { fillCtx.beginPath(); fillCtx.arc(x, y, r, 0, Math.PI * 2); fillCtx.fill(); };
+              dot(pt.x, pt.y);
+              const onMove = (ev) => { const p = clientToCanvas(ev.clientX, ev.clientY); dot(p.x, p.y); };
+              const onUp = () => {
+                fillCtx.restore();
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                pushHistory();
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+            } else {
+              const onUp = (ev) => {
+                const p2 = clientToCanvas(ev.clientX, ev.clientY);
+                fillCtx.fillRect(Math.min(pt.x, p2.x), Math.min(pt.y, p2.y), Math.abs(p2.x - pt.x), Math.abs(p2.y - pt.y));
+                fillCtx.restore();
+                window.removeEventListener("pointerup", onUp);
+                pushHistory();
+              };
+              window.addEventListener("pointerup", onUp);
+            }
+            return;
+          }
+
+          if (state.mode === "barrier") {
+            const onUp = (ev) => {
+              const p2 = clientToCanvas(ev.clientX, ev.clientY);
+              const dx = Math.abs(p2.x - pt.x), dy = Math.abs(p2.y - pt.y);
+              state.barriers.push(dx >= dy ? { x1: pt.x, y1: pt.y, x2: p2.x, y2: pt.y } : { x1: pt.x, y1: pt.y, x2: pt.x, y2: p2.y });
+              renderBarrierCanvas();
+              window.removeEventListener("pointerup", onUp);
+              pushHistory();
+            };
+            window.addEventListener("pointerup", onUp);
+            return;
+          }
+
+          // Pan viewport
+          const sx = e.clientX, sy = e.clientY;
+          const ox = state.tx, oy = state.ty;
+          const onMove = (ev) => {
+            state.tx = ox + (ev.clientX - sx);
+            state.ty = oy + (ev.clientY - sy);
+            applyTransform();
+          };
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+          };
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        });
+
+        els.viewport.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.1 : 0.9;
+          const newZoom = Math.max(0.15, Math.min(3.5, state.currentZoom * factor));
+          const rect = els.viewport.getBoundingClientRect();
+          const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          state.tx = mx - (mx - state.tx) * (newZoom / state.currentZoom);
+          state.ty = my - (my - state.ty) * (newZoom / state.currentZoom);
+          state.currentZoom = newZoom;
+          applyTransform();
+        }, { passive: false });
+
+        // Sidebar & Header Controls
+        els.btnToggleSidebar.onclick = () => {
+          const collapsed = els.sidebar.classList.toggle("collapsed");
+          els.btnToggleSidebar.textContent = collapsed ? "◨ 展开面板" : "◧ 收起面板";
+          setTimeout(fitView, 240);
+        };
+
+        document.getElementById("chkEnableFillEngine").onchange = (e) => {
+          state.enableFillEngine = e.target.checked;
+          els.fillCanvas.style.display = state.enableFillEngine ? "block" : "none";
+        };
+
+        document.getElementById("presetTabs").addEventListener("click", (e) => {
+          const btn = e.target.closest(".preset-btn");
+          if (!btn) return;
+          state.config.palettePreset = btn.dataset.preset;
+          renderPalette(); saveLocal(); showToast(`已切换色板：${btn.textContent}`);
+        });
+
+        document.getElementById("bottomBar").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-mode]");
+          if (!btn) return;
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = btn.dataset.mode;
+          closeDimPopover();
+          renderSvg();
+        });
+
+        const triggerImgImport = () => document.getElementById("imgFileInput").click();
+        document.getElementById("btnImportImg").onclick = triggerImgImport;
+        document.getElementById("btnImportImg2").onclick = triggerImgImport;
+        document.getElementById("imgFileInput").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              state.imgObj = img;
+              els.imgStatusTag.textContent = "已导入";
+              els.imgStatusTag.classList.add("ok");
+              renderBaseCanvas(); renderBarrierCanvas();
+              showToast("底图已导入，可用两点定标或微调控件对齐");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+
+        document.getElementById("btnClearImg").onclick = () => {
+          state.imgObj = null;
+          els.imgStatusTag.textContent = "未导入";
+          els.imgStatusTag.classList.remove("ok");
+          renderBaseCanvas(); renderBarrierCanvas();
+        };
+
+        document.getElementById("btnCalibrate").onclick = () => {
+          if (!state.imgObj) return showToast("请先导入底图");
+          state.calibrating = true; state.calibPoints = [];
+          showToast("请依次点击外墙左上与右下对角点");
+        };
+
+        document.getElementById("chkLockRatio").onchange = (e) => { state.lockRatio = e.target.checked; };
+
+        document.querySelectorAll("[data-nudge]").forEach((btn) => {
+          btn.onclick = () => {
+            const k = btn.dataset.nudge;
+            const d = parseFloat(btn.dataset.delta);
+            if (k === "x") state.imgTransform.x += d;
+            if (k === "y") state.imgTransform.y += d;
+            if (k === "sx") {
+              state.imgTransform.sx = Math.max(0.2, state.imgTransform.sx + d / 100);
+              if (state.lockRatio) state.imgTransform.sy = state.imgTransform.sx;
+            }
+            if (k === "sy") {
+              state.imgTransform.sy = Math.max(0.2, state.imgTransform.sy + d / 100);
+              if (state.lockRatio) state.imgTransform.sx = state.imgTransform.sy;
+            }
+            if (k === "op") {
+              state.imgTransform.opacity = Math.max(0.1, Math.min(1, state.imgTransform.opacity + d / 100));
+            }
+            renderBaseCanvas(); renderBarrierCanvas(); updateSidebarUI(); saveLocal();
+          };
+        });
+
+        const bindImgDual = (rangeId, inputId, setter) => {
+          document.getElementById(rangeId).oninput = (e) => {
+            setter(Number(e.target.value));
+            renderBaseCanvas(); renderBarrierCanvas(); updateSidebarUI(); saveLocal();
+          };
+          document.getElementById(inputId).onchange = (e) => {
+            setter(Number(e.target.value) || 0);
+            renderBaseCanvas(); renderBarrierCanvas(); updateSidebarUI(); saveLocal();
+          };
+        };
+        bindImgDual("rangeOffsetX", "inputOffsetX", (v) => { state.imgTransform.x = v; });
+        bindImgDual("rangeOffsetY", "inputOffsetY", (v) => { state.imgTransform.y = v; });
+        bindImgDual("rangeScaleX", "inputScaleX", (v) => {
+          state.imgTransform.sx = Math.max(0.2, v / 100);
+          if (state.lockRatio) state.imgTransform.sy = state.imgTransform.sx;
+        });
+        bindImgDual("rangeScaleY", "inputScaleY", (v) => {
+          state.imgTransform.sy = Math.max(0.2, v / 100);
+          if (state.lockRatio) state.imgTransform.sx = state.imgTransform.sy;
+        });
+        bindImgDual("rangeImgOpacity", "inputImgOpacity", (v) => {
+          state.imgTransform.opacity = Math.max(0.1, Math.min(1, v / 100));
+        });
+
+        document.getElementById("btnBaseFill").onclick = smartBaseFill;
+        document.getElementById("btnClearFill").onclick = () => {
+          fillCtx.clearRect(0, 0, STAGE_W, STAGE_H); pushHistory();
+        };
+        document.getElementById("chkFillIslands").onchange = (e) => { state.fillIslands = e.target.checked; };
+        document.getElementById("rangeThreshold").oninput = (e) => {
+          state.threshold = Number(e.target.value);
+          document.getElementById("valThreshold").textContent = e.target.value;
+          renderBarrierCanvas(); saveLocal();
+        };
+        document.getElementById("rangeGapClose").oninput = (e) => {
+          state.gapClose = Number(e.target.value);
+          document.getElementById("valGapClose").textContent = e.target.value + " px";
+          renderBarrierCanvas(); saveLocal();
+        };
+        document.getElementById("chkPreviewMask").onchange = (e) => {
+          state.previewMask = e.target.checked; renderBarrierCanvas();
+        };
+        document.getElementById("rangeFillOpacity").oninput = (e) => {
+          state.fillOpacity = e.target.value / 100;
+          document.getElementById("valFillOpacity").textContent = e.target.value + "%";
+        };
+        document.getElementById("selectBrushShape").onchange = (e) => { state.brushShape = e.target.value; };
+        document.getElementById("rangeBrushSize").oninput = (e) => {
+          state.brushSize = Number(e.target.value) || 32;
+          document.getElementById("valBrushSize").textContent = e.target.value + " px";
+        };
+        document.getElementById("btnUndoBarrier").onclick = () => { state.barriers.pop(); renderBarrierCanvas(); pushHistory(); };
+        document.getElementById("btnClearBarrier").onclick = () => { state.barriers = []; renderBarrierCanvas(); pushHistory(); };
+
+        document.getElementById("chkShowDims").onchange = (e) => { state.showDims = e.target.checked; renderSvg(); saveLocal(); };
+        document.getElementById("chkShowLabels").onchange = (e) => { state.showLabels = e.target.checked; renderSvg(); saveLocal(); };
+        document.getElementById("chkShowGrid").onchange = (e) => { state.showGrid = e.target.checked; renderSvg(); saveLocal(); };
+        document.getElementById("rangeDimOffset").oninput = (e) => {
+          state.dimOffset = Math.max(80, Math.min(280, Number(e.target.value) || 150));
+          document.getElementById("valDimOffset").textContent = state.dimOffset;
+          renderSvg(); saveLocal();
+        };
+
+        document.getElementById("btnAddLabel").onclick = () => {
+          const id = "lab_" + Date.now();
+          state.config.labels.push({ id, text: "新房间", x: FLOOR_W / 2, y: FLOOR_H / 2, size: 22 });
+          state.selectedLabelId = id;
+          renderSvg(); renderLabelEditor(); pushHistory();
+        };
+
+        els.btnUndo.onclick = () => { if (state.historyIndex > 0) { state.historyIndex--; applyHistory(state.historyIndex); } };
+        els.btnRedo.onclick = () => { if (state.historyIndex < state.history.length - 1) { state.historyIndex++; applyHistory(state.historyIndex); } };
+        document.getElementById("btnZoomIn").onclick = () => { state.currentZoom = Math.min(3.5, state.currentZoom * 1.15); applyTransform(); };
+        document.getElementById("btnZoomOut").onclick = () => { state.currentZoom = Math.max(0.15, state.currentZoom / 1.15); applyTransform(); };
+        document.getElementById("btnFitView").onclick = fitView;
+        document.getElementById("btnZoom100").onclick = () => {
+          const vw = els.viewport.clientWidth || 800;
+          const vh = els.viewport.clientHeight || 600;
+          state.currentZoom = 1.0;
+          state.tx = (vw - STAGE_W) / 2;
+          state.ty = (vh - STAGE_H) / 2;
+          applyTransform();
+        };
+
+        document.getElementById("btnResetFactory").onclick = () => {
+          state.config = clone(DEFAULT_CONFIG);
+          state.barriers = [];
+          state.imgTransform = { x: 0, y: 0, sx: 1, sy: 1, opacity: 1 };
+          state.selectedLabelId = null;
+          localStorage.removeItem(STORAGE_KEY);
+          renderPalette(); renderBaseCanvas(); renderBarrierCanvas(); renderSvg();
+          fitView(); updateSidebarUI(); pushHistory();
+          showToast("已恢复 31800×15500 出厂母版");
+        };
+
+        document.getElementById("btnOpenJson").onclick = () => {
+          els.jsonTextarea.value = JSON.stringify(state.config, null, 2);
+          els.jsonModal.classList.remove("hidden");
+        };
+        document.getElementById("btnCloseJson").onclick = () => els.jsonModal.classList.add("hidden");
+        document.getElementById("btnCopyJson").onclick = () => {
+          els.jsonTextarea.select(); document.execCommand("copy"); showToast("JSON 已复制");
+        };
+        document.getElementById("btnDownloadJson").onclick = () => {
+          const blob = new Blob([els.jsonTextarea.value], { type: "application/json;charset=utf-8" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `${state.config.project.name || "cad_config"}.json`;
+          a.click();
+        };
+        document.getElementById("btnUploadJson").onclick = () => document.getElementById("jsonFileInput").click();
+        document.getElementById("jsonFileInput").onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = (ev) => { els.jsonTextarea.value = ev.target.result; }; r.readAsText(f);
+        };
+        document.getElementById("btnApplyJson").onclick = () => {
+          try {
+            state.config = JSON.parse(els.jsonTextarea.value);
+            renderPalette(); renderSvg(); fitView(); updateSidebarUI(); pushHistory();
+            els.jsonModal.classList.add("hidden"); showToast("JSON 配置已应用");
+          } catch (err) {
+            showToast("JSON 格式有误，请检查");
+          }
+        };
+
+        document.getElementById("btnExportSvg").onclick = () => {
+          const blob = new Blob([getCleanSvgString()], { type: "image/svg+xml;charset=utf-8" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `${state.config.project.name || "floorplan"}_vectors.svg`;
+          a.click();
+        };
+
+        document.getElementById("btnExportPng").onclick = () => {
+          const out = document.createElement("canvas");
+          out.width = STAGE_W; out.height = STAGE_H;
+          const ctx = out.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+          ctx.drawImage(els.baseCanvas, 0, 0);
+          if (state.enableFillEngine) {
+            ctx.save();
+            ctx.globalCompositeOperation = "multiply";
+            ctx.drawImage(els.fillCanvas, 0, 0);
+            ctx.restore();
+          }
+          const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(getCleanSvgString());
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0);
+            els.pngPreviewImg.src = out.toDataURL("image/png");
+            els.pngMetaInfo.textContent = `${STAGE_W} × ${STAGE_H} px · 31800 × 15500 mm (2.0516)`;
+            els.pngModal.classList.remove("hidden");
+          };
+          img.onerror = () => showToast("合成预览图失败，请尝试导出纯 SVG");
+          img.src = svgUrl;
+        };
+
+        document.getElementById("btnClosePng").onclick = () => els.pngModal.classList.add("hidden");
+        document.getElementById("btnClosePng2").onclick = () => els.pngModal.classList.add("hidden");
+        document.getElementById("btnDownloadPngDirect").onclick = () => {
+          if (!els.pngPreviewImg.src) return;
+          const a = document.createElement("a");
+          a.href = els.pngPreviewImg.src;
+          a.download = `${state.config.project.name || "floorplan"}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("已尝试触发下载，若无反应请长按图片保存");
+        };
+
+        window.addEventListener("resize", fitView);
+      }
+
+      // Isolated DOMContentLoaded initialization so nothing can leave the UI blank
+      document.addEventListener("DOMContentLoaded", () => {
+        try { bindEls(); } catch (e) { console.error("bindEls:", e); }
+        try { loadLocal(); } catch (e) { console.error("loadLocal:", e); }
+        try { resizeStage(); } catch (e) { console.error("resizeStage:", e); }
+        try { renderPalette(); } catch (e) { console.error("renderPalette:", e); }
+        try { renderBaseCanvas(); } catch (e) { console.error("renderBaseCanvas:", e); }
+        try { renderBarrierCanvas(); } catch (e) { console.error("renderBarrierCanvas:", e); }
+        try { renderSvg(); } catch (e) { console.error("renderSvg:", e); }
+        try { updateSidebarUI(); } catch (e) { console.error("updateSidebarUI:", e); }
+        try { bindEvents(); } catch (e) { console.error("bindEvents:", e); }
+        requestAnimationFrame(() => {
+          try { fitView(); } catch (e) { console.error("fitView:", e); }
+          try { pushHistory(); } catch (e) { console.error("pushHistory:", e); }
+          showToast("已载入 v2.6.4（色板卡片与 Y 向尺寸链均已就绪）");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
